@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unified Inbox — Simple Wireframe</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; font-size: 12px; background: #fff; padding: 24px; }
+
+    h1 { font-size: 14px; margin-bottom: 16px; color: #333; }
+
+    .shell {
+      display: flex;
+      width: 1100px;
+      height: 700px;
+      border: 2px solid #333;
+    }
+
+    .box {
+      border-right: 1px solid #999;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+    }
+    .box:last-child { border-right: none; }
+
+    .label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #555;
+      background: #eee;
+      padding: 3px 6px;
+      border: 1px solid #ccc;
+      border-radius: 2px;
+    }
+
+    .placeholder {
+      border: 1px dashed #bbb;
+      border-radius: 2px;
+      color: #999;
+      font-size: 10px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    .placeholder.tall { flex: 1; display: flex; align-items: center; justify-content: center; }
+
+    .row { display: flex; gap: 6px; }
+    .chip { border: 1px solid #bbb; border-radius: 99px; padding: 2px 8px; font-size: 10px; color: #666; }
+
+    /* column widths */
+    .nav       { width: 48px; background: #f0f0f0; border-right: 1px solid #999; justify-content: flex-start; align-items: center; }
+    .left-col  { width: 200px; }
+    .sec-col   { width: 180px; }
+    .main      { flex: 1; }
+    .right     { width: 220px; border-right: none; }
+
+    .section { display: flex; flex-direction: column; gap: 4px; }
+    .section-title { font-size: 10px; font-weight: 700; color: #666; padding: 2px 0; border-bottom: 1px solid #ddd; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+<h1>Unified Inbox — Wireframe (Simple)</h1>
+
+<div class="shell">
+
+  <!-- Nav -->
+  <div class="box nav" style="gap:12px; padding: 12px 6px; flex-direction:column; align-items:center;">
+    <div class="placeholder" style="width:32px;height:32px;">Logo</div>
+    <div class="placeholder" style="width:32px;height:32px;">Nav</div>
+    <div class="placeholder" style="width:32px;height:32px;">Nav</div>
+    <div class="placeholder" style="width:32px;height:32px;">Nav</div>
+    <div class="placeholder" style="width:32px;height:32px;">Nav</div>
+  </div>
+
+  <!-- ① Left column -->
+  <div class="box left-col">
+    <div class="label">① Left Column</div>
+
+    <!-- Search -->
+    <div class="placeholder">🔍 Search by name or info…</div>
+
+    <!-- Channel filter -->
+    <div class="row">
+      <div class="chip">All</div>
+      <div class="chip">LINE</div>
+      <div class="chip">IG</div>
+      <div class="chip">FB</div>
+    </div>
+
+    <!-- Waiting section -->
+    <div class="section">
+      <div class="section-title">⏳ Waiting for pickup  <span style="color:#e00;">● 3</span></div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+    </div>
+
+    <!-- All chat section -->
+    <div class="section" style="flex:1;">
+      <div class="section-title">💬 All chat  <span style="color:#888;">12</span></div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+    </div>
+  </div>
+
+  <!-- ② Secondary column -->
+  <div class="box sec-col">
+    <div class="label">② My Ongoing Chat</div>
+
+    <div class="section" style="flex:1;">
+      <div class="section-title">Assigned to me  <span style="color:#888;">4</span></div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+      <div class="placeholder">[Contact card] Name · Channel · Time</div>
+    </div>
+  </div>
+
+  <!-- ③ Main workspace -->
+  <div class="box main" style="padding:0; gap:0;">
+    <div style="padding:8px; border-bottom:1px solid #ccc;">
+      <div class="label" style="margin-bottom:6px;">③ Main Workspace</div>
+      <!-- Profile header -->
+      <div class="placeholder" style="padding:10px;">
+        [Avatar]  Customer Name · Channel · <strong>Status pill</strong> (Waiting / Ongoing)
+        &nbsp;&nbsp;&nbsp; [Transfer] [Resolve] [+ Note]
+      </div>
+    </div>
+
+    <!-- Thread area -->
+    <div style="flex:1; padding:8px; display:flex; flex-direction:column; gap:6px; overflow:hidden;">
+      <div class="placeholder" style="align-self:flex-start; padding:6px 10px;">[Customer bubble] Message text</div>
+      <div class="placeholder" style="align-self:flex-end; padding:6px 10px;">[Agent bubble] Message text</div>
+      <div class="placeholder" style="align-self:flex-start; padding:6px 10px;">[Customer bubble] Message text</div>
+      <div class="placeholder" style="align-self:center; font-size:9px;">── System event (e.g. Agent picked up) ──</div>
+    </div>
+
+    <!-- Composer -->
+    <div style="border-top:1px solid #ccc; padding:8px; display:flex; flex-direction:column; gap:4px;">
+      <div class="row">
+        <div class="placeholder" style="padding:3px 8px;">B</div>
+        <div class="placeholder" style="padding:3px 8px;">I</div>
+        <div class="placeholder" style="padding:3px 8px;">🔗</div>
+        <div class="placeholder" style="padding:3px 8px;">📎</div>
+        <div class="placeholder" style="padding:3px 8px;">😊</div>
+        <div class="placeholder" style="margin-left:auto; padding:3px 10px;">Quick Reply ▾</div>
+      </div>
+      <div class="placeholder" style="min-height:52px; text-align:left; padding:6px;">Type a reply…</div>
+      <div style="display:flex; justify-content:flex-end;">
+        <div class="placeholder" style="padding:4px 16px; background:#eee;">Send ↵</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ Right panel -->
+  <div class="box right" style="overflow-y:auto;">
+    <div class="label">④ Customer Info Panel</div>
+
+    <div class="section">
+      <div class="section-title">Identity</div>
+      <div class="placeholder" style="height:48px;">[Avatar]  Name  · Channel handle</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Contact Info</div>
+      <div class="placeholder">Phone</div>
+      <div class="placeholder">Email</div>
+      <div class="placeholder">Location</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Conversation</div>
+      <div class="placeholder">Status · Assigned to · Channel · Started</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Tags</div>
+      <div class="placeholder">[Tag] [Tag] [Tag]</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Agent Note</div>
+      <div class="placeholder" style="min-height:48px; text-align:left;">Internal note text…</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Order History</div>
+      <div class="placeholder" style="height:48px;">Order list or "No orders"</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
