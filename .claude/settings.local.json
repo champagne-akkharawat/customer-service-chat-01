@@ -12,7 +12,11 @@
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
-      "Bash(pnpm tsc --noEmit)"
+      "Bash(pnpm tsc --noEmit)",
+      "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git add*)",
+      "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git diff*)",
+      "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git status)",
+      "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git log*)"
     ]
   }
 }

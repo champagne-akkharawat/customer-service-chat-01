@@ -1,3 +1,6 @@
+## Plan Implementation Workflow
+When asked to implement according to a plan, once done: stage all changes (`git add`) and generate a commit message (but do NOT run `git commit`).
+
 ## Commit Message Format
 Unless stated otherwise, always append these two lines at the end of every commit message you generate,
 separated by a blank line:
