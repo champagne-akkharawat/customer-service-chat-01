@@ -16,7 +16,12 @@
       "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git add*)",
       "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git diff*)",
       "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git status)",
-      "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git log*)"
+      "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git log*)",
+      "Bash(cd C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01 && git add*)",
+      "Bash(cd C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01 && git diff*)",
+      "Bash(cd C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01 && git status)",
+      "Bash(cd C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01 && git log*)",
+      "Bash(cd C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend && pnpm test:run 2>&1)"
     ]
   }
 }
