@@ -402,7 +402,7 @@ Consumed by `useRealtimeInbox` hook, mounted inside `InboxShell`.
 | ~~**11**~~ | ~~Real-time~~ | ~~SSE route handler, `useRealtimeInbox` hook, optimistic store updates~~ ✅ |
 | ~~**12**~~ | ~~Actions wired~~ | ~~Transfer dialog (shadcn Dialog), Resolve flow, pickup on card click, Send, Note focus~~ ✅ |
 | ~~**13**~~ | ~~Polish & a11y~~ | ~~`aria-label` on icon buttons, keyboard nav (↑↓ lists, Enter opens), loading skeletons, empty states~~ ✅ |
-| **14** | Testing | Full RTL component tests + store unit tests |
+| ~~**14**~~ | ~~Testing~~ | ~~Full RTL component tests + store unit tests~~ ✅ |
 
 ---
 

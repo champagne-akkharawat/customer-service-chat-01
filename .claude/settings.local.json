@@ -28,7 +28,8 @@
       "Bash(git add:*)",
       "Bash(mkdir -p /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend/src/app/api/conversations/[id]/messages)",
       "Bash(mkdir -p /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend/src/app/api/customers/[id])",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(pnpm test:*)"
     ]
   }
 }
