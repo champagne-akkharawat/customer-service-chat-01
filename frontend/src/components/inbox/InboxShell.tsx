@@ -2,6 +2,7 @@
 
 import { LeftColumn } from './left-column/LeftColumn';
 import { SecondaryColumn } from './secondary-column/SecondaryColumn';
+import { MainWorkspace } from './workspace/MainWorkspace';
 
 export function InboxShell() {
   return (
@@ -13,10 +14,7 @@ export function InboxShell() {
       <SecondaryColumn />
 
       {/* MainWorkspace — flex-1 */}
-      <div
-        aria-label="Main workspace"
-        className="flex min-w-0 flex-1 flex-col bg-white"
-      />
+      <MainWorkspace />
 
       {/* RightPanel — 240px */}
       <div
