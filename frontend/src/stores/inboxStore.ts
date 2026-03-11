@@ -6,9 +6,11 @@ interface InboxState {
   conversations: Conversation[];
   filters: ConversationListFilters;
   selectedConversationId: string | null;
+  isLoadingConversations: boolean;
 
   // Actions
   setConversations: (c: Conversation[]) => void;
+  setIsLoadingConversations: (loading: boolean) => void;
   upsertConversation: (c: Conversation) => void;
   removeConversation: (id: string) => void;
   setSelectedConversation: (id: string | null) => void;
@@ -60,8 +62,11 @@ export const useInboxStore = create<InboxState>((set) => ({
   conversations: [],
   filters: { channel: 'ALL', search: '' },
   selectedConversationId: null,
+  isLoadingConversations: false,
 
   setConversations: (conversations) => set({ conversations }),
+
+  setIsLoadingConversations: (loading) => set({ isLoadingConversations: loading }),
 
   upsertConversation: (conversation) =>
     set((state) => {

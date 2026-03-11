@@ -24,6 +24,8 @@ export function InboxShell() {
       {/* Real-time connection indicator — top-right corner */}
       <span
         title={isConnected ? 'Real-time connected' : 'Real-time disconnected'}
+        aria-live="polite"
+        aria-label={isConnected ? 'Real-time connected' : 'Real-time disconnected'}
         className={[
           'absolute right-3 top-3 z-10 size-2 rounded-full',
           isConnected ? 'bg-green-500' : 'bg-red-400',

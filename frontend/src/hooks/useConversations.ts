@@ -23,9 +23,11 @@ export function useConversations(): UseConversationsResult {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const setConversations = useInboxStore((s) => s.setConversations);
+  const setIsLoadingConversations = useInboxStore((s) => s.setIsLoadingConversations);
 
   const fetchConversations = useCallback(async () => {
     setIsLoading(true);
+    setIsLoadingConversations(true);
     setError(null);
     try {
       const data = await apiClient.get<ConversationsResponse>(API_ENDPOINTS.conversations);
@@ -34,6 +36,7 @@ export function useConversations(): UseConversationsResult {
       setError(err instanceof Error ? err : new Error('Failed to fetch conversations'));
     } finally {
       setIsLoading(false);
+      setIsLoadingConversations(false);
     }
   }, [setConversations]);
 

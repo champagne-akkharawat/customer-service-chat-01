@@ -15,17 +15,17 @@ export function MainWorkspace() {
 
   if (!selectedConversationId) {
     return (
-      <div className="flex min-w-0 flex-1 flex-col items-center justify-center bg-white">
+      <main className="flex min-w-0 flex-1 flex-col items-center justify-center bg-white">
         <p className="text-sm text-slate-400">Select a conversation to get started</p>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col bg-white">
+    <main className="flex min-w-0 flex-1 flex-col bg-white">
       <ProfileHeader />
       <ThreadArea />
       <Composer />
-    </div>
+    </main>
   );
 }

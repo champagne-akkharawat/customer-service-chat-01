@@ -23,23 +23,35 @@ export function RightPanel({ customer }: RightPanelProps) {
 
   if (!conversation) {
     return (
-      <div className="flex h-full w-[240px] shrink-0 flex-col items-center justify-center border-l border-slate-200 bg-white">
+      <aside
+        role="complementary"
+        aria-label="Customer details"
+        className="flex h-full w-[240px] shrink-0 flex-col items-center justify-center border-l border-slate-200 bg-white"
+      >
         <p className="px-4 text-center text-xs text-slate-400">No conversation selected</p>
-      </div>
+      </aside>
     );
   }
 
   // Conversation selected but customer data still loading
   if (!customer) {
     return (
-      <div className="flex h-full w-[240px] shrink-0 flex-col items-center justify-center border-l border-slate-200 bg-white">
+      <aside
+        role="complementary"
+        aria-label="Customer details"
+        className="flex h-full w-[240px] shrink-0 flex-col items-center justify-center border-l border-slate-200 bg-white"
+      >
         <p className="px-4 text-center text-xs text-slate-400">Loading customer…</p>
-      </div>
+      </aside>
     );
   }
 
   return (
-    <div className="flex h-full w-[240px] shrink-0 flex-col overflow-y-auto border-l border-slate-200 bg-white">
+    <aside
+      role="complementary"
+      aria-label="Customer details"
+      className="flex h-full w-[240px] shrink-0 flex-col overflow-y-auto border-l border-slate-200 bg-white"
+    >
       <IdentitySection customer={customer} conversation={conversation} />
       <Divider />
       <ContactInfoSection customer={customer} />
@@ -54,6 +66,6 @@ export function RightPanel({ customer }: RightPanelProps) {
       />
       <Divider />
       <OrderHistorySection orders={customer.orderHistory} />
-    </div>
+    </aside>
   );
 }

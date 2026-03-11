@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useConversationStore } from '@/stores/conversationStore';
 import { useInboxStore } from '@/stores/inboxStore';
 import { sendMessage } from '@/actions/messages';
@@ -19,8 +19,17 @@ export function Composer() {
   const appendThreadItem = useConversationStore((s) => s.appendThreadItem);
 
   const [isSending, setIsSending] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const isDisabled = selectedConversationId === null;
+
+  // Move focus to the textarea when a conversation is selected
+  useEffect(() => {
+    if (selectedConversationId !== null) {
+      textareaRef.current?.focus();
+    }
+  }, [selectedConversationId]);
+
   const canSend = !isDisabled && draftMessage.trim().length > 0 && !isSending;
 
   async function handleSend() {
@@ -63,11 +72,13 @@ export function Composer() {
       {/* Textarea */}
       <div className="px-3 pt-2 pb-1">
         <textarea
+          ref={textareaRef}
           disabled={isDisabled}
           value={draftMessage}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={isDisabled ? 'Select a conversation to reply…' : 'Type a message…'}
+          aria-label="Message input"
           rows={3}
           className="w-full resize-none rounded-md bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:cursor-not-allowed"
           style={{ maxHeight: '7.5rem' }} /* ~5 lines */
