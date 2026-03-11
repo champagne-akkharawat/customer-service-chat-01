@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { useInboxStore, selectSelectedConversation } from '@/stores/inboxStore';
 import { useUiStore } from '@/stores/uiStore';
+import { resolveConversation } from '@/actions/conversations';
 import { ChannelDot } from '../shared/ChannelDot';
 import { StatusPill } from '../shared/StatusPill';
 
@@ -11,7 +13,11 @@ import { StatusPill } from '../shared/StatusPill';
  */
 export function ProfileHeader() {
   const conversation = useInboxStore(selectSelectedConversation);
+  const upsertConversation = useInboxStore((s) => s.upsertConversation);
   const openTransferDialog = useUiStore((s) => s.setTransferDialogOpen);
+  const setRightPanelOpen = useUiStore((s) => s.setRightPanelOpen);
+
+  const [isResolving, setIsResolving] = useState(false);
 
   if (!conversation) return null;
 
@@ -29,6 +35,22 @@ export function ProfileHeader() {
     .slice(0, 2)
     .join('')
     .toUpperCase();
+
+  async function handleResolve() {
+    if (isResolving) return;
+    setIsResolving(true);
+    try {
+      const updated = await resolveConversation(conversation!.id);
+      upsertConversation(updated);
+    } finally {
+      setIsResolving(false);
+    }
+  }
+
+  function handleAddNote() {
+    // Ensure right panel is open so the agent note textarea is visible
+    setRightPanelOpen(true);
+  }
 
   return (
     <header
@@ -79,12 +101,15 @@ export function ProfileHeader() {
         </button>
         <button
           type="button"
-          className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          onClick={handleResolve}
+          disabled={isResolving}
+          className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Resolve
+          {isResolving ? 'Resolving…' : 'Resolve'}
         </button>
         <button
           type="button"
+          onClick={handleAddNote}
           className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
           + Note

@@ -1,15 +1,29 @@
 'use client';
 
 import { useInboxStore, selectWaiting } from '@/stores/inboxStore';
+import { pickUpConversation } from '@/actions/conversations';
 import { ContactCard } from '../shared/ContactCard';
 
 /**
  * "Waiting for pickup" section with a red badge showing count.
+ * Clicking a card picks up the conversation (assigns to current agent).
  */
 export function WaitingSection() {
   const waiting = useInboxStore(selectWaiting);
   const selectedId = useInboxStore((s) => s.selectedConversationId);
   const setSelected = useInboxStore((s) => s.setSelectedConversation);
+  const upsertConversation = useInboxStore((s) => s.upsertConversation);
+
+  async function handlePickUp(conversationId: string) {
+    // Optimistically select so the workspace shows immediately
+    setSelected(conversationId);
+    try {
+      const updated = await pickUpConversation(conversationId);
+      upsertConversation(updated);
+    } catch {
+      // If pickup fails, the conversation remains selected but still 'waiting'
+    }
+  }
 
   return (
     <section aria-label="Waiting for pickup">
@@ -29,7 +43,7 @@ export function WaitingSection() {
             key={conv.id}
             conversation={conv}
             isSelected={conv.id === selectedId}
-            onClick={() => setSelected(conv.id)}
+            onClick={() => handlePickUp(conv.id)}
           />
         ))}
       </div>

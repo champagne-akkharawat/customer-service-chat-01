@@ -7,6 +7,7 @@ import { LeftColumn } from './left-column/LeftColumn';
 import { SecondaryColumn } from './secondary-column/SecondaryColumn';
 import { MainWorkspace } from './workspace/MainWorkspace';
 import { RightPanel } from './right-panel/RightPanel';
+import { TransferDialog } from './workspace/TransferDialog';
 
 export function InboxShell() {
   // Fetch all conversations on mount and populate the inbox store
@@ -40,6 +41,9 @@ export function InboxShell() {
 
       {/* RightPanel — 240px */}
       <RightPanel customer={customer} />
+
+      {/* Transfer dialog — always mounted, controlled by uiStore */}
+      <TransferDialog />
     </div>
   );
 }

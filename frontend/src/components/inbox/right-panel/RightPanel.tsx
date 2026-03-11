@@ -1,6 +1,7 @@
 'use client';
 
 import { useInboxStore, selectSelectedConversation } from '@/stores/inboxStore';
+import { saveAgentNote } from '@/actions/notes';
 import type { CustomerProfile } from '@/types/customer';
 import { IdentitySection } from './IdentitySection';
 import { ContactInfoSection } from './ContactInfoSection';
@@ -8,12 +9,6 @@ import { ConversationMetaSection } from './ConversationMetaSection';
 import { TagsSection } from './TagsSection';
 import { AgentNoteSection } from './AgentNoteSection';
 import { OrderHistorySection } from './OrderHistorySection';
-
-// Stub save handler — Phase 11+ will replace with real API call
-async function saveAgentNote(note: string): Promise<void> {
-  await new Promise<void>((resolve) => setTimeout(resolve, 400));
-  console.log('[RightPanel] Agent note saved:', note);
-}
 
 function Divider() {
   return <div className="mx-4 border-t border-slate-100" />;
@@ -55,7 +50,7 @@ export function RightPanel({ customer }: RightPanelProps) {
       <Divider />
       <AgentNoteSection
         initialNote={customer.agentNote}
-        onSave={saveAgentNote}
+        onSave={(note) => saveAgentNote(customer.id, note)}
       />
       <Divider />
       <OrderHistorySection orders={customer.orderHistory} />

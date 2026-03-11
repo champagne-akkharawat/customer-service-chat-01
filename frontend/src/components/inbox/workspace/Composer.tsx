@@ -1,7 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useConversationStore } from '@/stores/conversationStore';
 import { useInboxStore } from '@/stores/inboxStore';
+import { sendMessage } from '@/actions/messages';
+import type { ThreadItem } from '@/types/message';
 
 /**
  * Message composer with a toolbar, resizable textarea, and send button.
@@ -13,13 +16,24 @@ export function Composer() {
   const draftMessage = useConversationStore((s) => s.draftMessage);
   const setDraft = useConversationStore((s) => s.setDraft);
   const clearDraft = useConversationStore((s) => s.clearDraft);
+  const appendThreadItem = useConversationStore((s) => s.appendThreadItem);
+
+  const [isSending, setIsSending] = useState(false);
 
   const isDisabled = selectedConversationId === null;
+  const canSend = !isDisabled && draftMessage.trim().length > 0 && !isSending;
 
-  function handleSend() {
-    if (isDisabled || !draftMessage.trim()) return;
-    // Send action wired in Phase 12 — clear draft for now
-    clearDraft();
+  async function handleSend() {
+    if (!canSend || !selectedConversationId) return;
+    setIsSending(true);
+    try {
+      const message = await sendMessage(selectedConversationId, draftMessage.trim());
+      const threadItem: ThreadItem = { itemType: 'message', ...message };
+      appendThreadItem(threadItem);
+      clearDraft();
+    } finally {
+      setIsSending(false);
+    }
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -65,11 +79,11 @@ export function Composer() {
         <span className="text-[11px] text-slate-400">Shift+Enter for new line</span>
         <button
           type="button"
-          disabled={isDisabled || !draftMessage.trim()}
+          disabled={!canSend}
           onClick={handleSend}
           className="rounded-md bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Send
+          {isSending ? 'Sending…' : 'Send'}
         </button>
       </div>
     </div>
