@@ -12,6 +12,7 @@
       "Bash(git status*)",
       "Bash(git diff*)",
       "Bash(git log*)",
+      "Bash(git commit*)",
       "Bash(pnpm tsc --noEmit)",
       "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git add*)",
       "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01\" && git diff*)",
@@ -24,7 +25,10 @@
       "Bash(cd C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend && pnpm test:run 2>&1)",
       "Bash(cd \"C:/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend\" && pnpm exec tsc --noEmit 2>&1)",
       "Bash(npx vitest:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(mkdir -p /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend/src/app/api/conversations/[id]/messages)",
+      "Bash(mkdir -p /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend/src/app/api/customers/[id])",
+      "Bash(npx tsc:*)"
     ]
   }
 }
