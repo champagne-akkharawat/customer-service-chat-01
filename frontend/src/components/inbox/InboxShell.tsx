@@ -3,6 +3,7 @@
 import { LeftColumn } from './left-column/LeftColumn';
 import { SecondaryColumn } from './secondary-column/SecondaryColumn';
 import { MainWorkspace } from './workspace/MainWorkspace';
+import { RightPanel } from './right-panel/RightPanel';
 
 export function InboxShell() {
   return (
@@ -17,10 +18,7 @@ export function InboxShell() {
       <MainWorkspace />
 
       {/* RightPanel — 240px */}
-      <div
-        aria-label="Right panel"
-        className="flex h-full w-[240px] shrink-0 flex-col border-l border-slate-200 bg-white"
-      />
+      <RightPanel />
     </div>
   );
 }
