@@ -394,7 +394,7 @@ Consumed by `useRealtimeInbox` hook, mounted inside `InboxShell`.
 | ~~**3**~~ | ~~Auth & BU context~~ | ~~`AuthContext`, `BusinessUnitContext` — mocked for dev~~ ✅ |
 | ~~**4**~~ | ~~Zustand stores~~ | ~~`inboxStore` + selectors, `conversationStore`, `uiStore` + unit tests~~ ✅ |
 | ~~**5**~~ | ~~Static shell~~ | ~~`NavSidebar`, `AppShell`, `InboxShell` 4-column layout at 1280px~~ ✅ |
-| **6** | Shared atoms | `ChannelDot`, `StatusPill`, `ContactCard` + RTL tests |
+| ~~**6**~~ | ~~Shared atoms~~ | ~~`ChannelDot`, `StatusPill`, `ContactCard` + RTL tests~~ ✅ |
 | **7** | Left + secondary columns | `SearchBar` (debounced), `ChannelFilterChips`, `WaitingSection`, `AllChatSection`, `MyOngoingSection` |
 | **8** | Main workspace | `ProfileHeader`, `MessageBubble`, `SystemEvent`, `ThreadArea` (auto-scroll), `Composer` |
 | **9** | Right panel | All 6 sections; `AgentNoteSection` auto-saves on blur with 500ms debounce |
