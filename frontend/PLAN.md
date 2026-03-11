@@ -392,7 +392,7 @@ Consumed by `useRealtimeInbox` hook, mounted inside `InboxShell`.
 | ~~**1**~~ | ~~Bootstrap~~ | ~~Next.js 16 scaffold, Tailwind 4, shadcn/ui New York, Zustand, Zod, Vitest, `@/` alias~~ ✅ |
 | ~~**2**~~ | ~~Types & validators~~ | ~~All `src/types/` files, `CHANNEL_CONFIG`, Zod schemas, `formatRelativeTime` util~~ ✅ |
 | ~~**3**~~ | ~~Auth & BU context~~ | ~~`AuthContext`, `BusinessUnitContext` — mocked for dev~~ ✅ |
-| **4** | Zustand stores | `inboxStore` + selectors, `conversationStore`, `uiStore` + unit tests |
+| ~~**4**~~ | ~~Zustand stores~~ | ~~`inboxStore` + selectors, `conversationStore`, `uiStore` + unit tests~~ ✅ |
 | **5** | Static shell | `NavSidebar`, `AppShell`, `InboxShell` 4-column layout at 1280px |
 | **6** | Shared atoms | `ChannelDot`, `StatusPill`, `ContactCard` + RTL tests |
 | **7** | Left + secondary columns | `SearchBar` (debounced), `ChannelFilterChips`, `WaitingSection`, `AllChatSection`, `MyOngoingSection` |
