@@ -1,5 +1,5 @@
 ## Plan Implementation Workflow
-When asked to implement according to a plan, once done: stage all changes (`git add`) and generate a commit message.
+When asked to implement according to a plan, once done: mark that phase as done in the plan file, stage all changes (`git add`) and generate a commit message.
 
 ## Commit Message Format
 Unless stated otherwise, always append these two lines at the end of every commit message you generate,
