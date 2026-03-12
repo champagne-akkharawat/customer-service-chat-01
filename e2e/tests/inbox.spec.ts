@@ -27,8 +27,12 @@ test.describe('Suite 2 — Inbox', () => {
     await expect(page.getByRole('button', { name: /Somchai/i }).first()).toBeVisible()
     await expect(page.getByRole('button', { name: /Malee/i }).first()).toBeVisible()
 
-    // Nopporn is on IG only — should not appear
-    await expect(page.getByRole('button', { name: /Nopporn/i })).toHaveCount(0)
+    // Nopporn is on IG only — should not appear in the filtered inbox sections.
+    // Scope to <section> elements (Waiting / All chat) to exclude the MyOngoing sidebar
+    // which is unaffected by the channel filter.
+    await expect(
+      page.locator('section').getByRole('button', { name: /Nopporn/i }),
+    ).toHaveCount(0)
   })
 
   test('2.3 search filters conversations by customer name', async ({ page }) => {
