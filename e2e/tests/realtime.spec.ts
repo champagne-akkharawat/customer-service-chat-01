@@ -21,8 +21,11 @@ test.describe('Suite 4 — Real-time (WebSocket)', () => {
 
     await page.getByRole('button', { name: 'Send' }).click()
 
-    // Message appears via WS echo (POST → backend → Redis → hub → browser)
-    await expect(page.getByText(msg)).toBeVisible({ timeout: 8_000 })
+    // Message appears via WS echo (POST → backend → Redis → hub → browser).
+    // Scope to the bubble div to avoid strict-mode violations from sidebar card previews.
+    await expect(
+      page.locator('div.rounded-2xl').filter({ hasText: msg }),
+    ).toBeVisible({ timeout: 8_000 })
     expect(navigated).toBe(false)
   })
 
@@ -44,8 +47,11 @@ test.describe('Suite 4 — Real-time (WebSocket)', () => {
     await pageAlice.getByPlaceholder(/Type a message/i).fill(msg)
     await pageAlice.getByRole('button', { name: 'Send' }).click()
 
-    // Bob receives it via WebSocket without any user action
-    await expect(pageBob.getByText(msg)).toBeVisible({ timeout: 8_000 })
+    // Bob receives it via WebSocket without any user action.
+    // Scope to the bubble div to avoid strict-mode violations from card previews.
+    await expect(
+      pageBob.locator('div.rounded-2xl').filter({ hasText: msg }),
+    ).toBeVisible({ timeout: 8_000 })
 
     await ctxAlice.close()
     await ctxBob.close()

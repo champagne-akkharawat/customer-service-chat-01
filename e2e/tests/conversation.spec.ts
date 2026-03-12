@@ -36,8 +36,11 @@ test.describe('Suite 3 — Conversation detail', () => {
 
     // Composer clears
     await expect(composer).toHaveValue('')
-    // Message arrives via WebSocket echo
-    await expect(page.getByText(msg)).toBeVisible({ timeout: 8_000 })
+    // Message arrives via WebSocket echo — scope to the bubble div to avoid matching
+    // the sidebar card preview that also shows the same text as lastMessage.
+    await expect(
+      page.locator('div.rounded-2xl').filter({ hasText: msg }),
+    ).toBeVisible({ timeout: 8_000 })
   })
 
   test('3.4 taking ownership of an unowned conversation updates the assignment label', async ({ page, request }) => {
