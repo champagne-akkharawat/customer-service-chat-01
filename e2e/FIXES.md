@@ -1,6 +1,6 @@
 # E2E Test Session — Fixes & Results
 
-## Final Test Run: 10 / 14 passing
+## Final Test Run: 14 / 14 passing ✅
 
 | # | Test | Result |
 |---|------|--------|
@@ -9,15 +9,15 @@
 | 1.3 | Visiting /inbox while logged out redirects to /login | ✅ |
 | 1.4 | Logout redirects to /login and blocks /inbox | ✅ |
 | 2.1 | Conversations load after login | ✅ |
-| 2.2 | LINE channel filter shows only LINE conversations | ❌ |
+| 2.2 | LINE channel filter shows only LINE conversations | ✅ |
 | 2.3 | Search filters conversations by customer name | ✅ |
 | 2.4 | Clicking a conversation navigates to its detail page | ✅ |
 | 3.1 | Message thread loads for a conversation with history | ✅ |
 | 3.2 | Customer panel shows customer details | ✅ |
-| 3.3 | Sending a message clears the composer and shows it in the thread | ❌ |
+| 3.3 | Sending a message clears the composer and shows it in the thread | ✅ |
 | 3.4 | Taking ownership of an unowned conversation updates the label | ✅ |
-| 4.1 | Sent message appears in thread via WebSocket echo | ❌ |
-| 4.2 | Message sent by one agent appears in another agent's open conversation | ❌ |
+| 4.1 | Sent message appears in thread via WebSocket echo | ✅ |
+| 4.2 | Message sent by one agent appears in another agent's open conversation | ✅ |
 
 ---
 
@@ -171,11 +171,65 @@ Several tests failed due to race conditions or over-broad selectors:
 
 ---
 
-## Still Failing (4 tests)
+### Fix 8 — WS `message.new` payload mismatched MessageDTO interface
+**Commit:** `abe3105`
+**File:** `backend/internal/service/message_service.go`
 
-| Test | Failure | Suspected cause |
-|------|---------|-----------------|
-| 2.2 | Nopporn (IG-only) still visible after LINE filter applied | The LINE filter button click may be toggling state before `localConvs` is fully populated, or the filter state update races with a store sync |
-| 3.3 | Composer element disappears after clicking Send | Page likely navigates (InboxLayout sees `token===null` momentarily) — possible secondary render before AuthContext lazy initialiser propagates through the Docker-built bundle |
-| 4.1 | Sent message does not appear via WS echo | `view:open` event arrives at the hub after the backend publishes `message.new`, so the connection is not subscribed to the conversation Redis channel at send time |
-| 4.2 | Cross-agent WS message not received | Same root cause as 4.1 |
+**Root cause:**
+The backend published `message.new` events with a flat JSON structure
+(`senderType`, `senderAgentId`, `senderName`, `senderShortName`) but the
+frontend `Message` interface (and `MessageBubble`) expect a nested `sender`
+object matching the REST `MessageDTO` (`sender: { type, agentId, fullName,
+shortName }`). When `messageAppend` appended the WS payload to the messages
+array, `MessageBubble` tried to access `msg.sender.type` → `undefined` →
+client-side exception → Next.js "Application error" page replaced the whole
+conversation view. This caused tests 3.3, 4.1, and 4.2 to fail.
+
+**Fix:**
+Restructured the Redis publish payload to use the same nested `sender` object
+and camelCase field names as the REST `MessageDTO` JSON tags.
+
+---
+
+### Fix 9 — Test 2.2: Nopporn visible after LINE filter because MyOngoingColumn is unfiltered
+**Commit:** `16d5497`
+**File:** `e2e/tests/inbox.spec.ts`
+
+**Root cause:**
+The LINE channel filter only applies to `InboxColumn`. `MyOngoingColumn` (Alice's
+ongoing conversations) is an independent sidebar and always shows Nopporn/IG
+because Alice owns that conversation. `getByRole('button', { name: /Nopporn/i })`
+matched the card in `MyOngoingColumn`, causing `toHaveCount(0)` to fail even
+though the filter was working correctly.
+
+**Fix:**
+Scoped the assertion to `page.locator('section')` elements, which only exist
+inside `InboxColumn` (the "Waiting for pickup" and "All chat" sections).
+`MyOngoingColumn` renders with plain `div` elements, so Nopporn's card there
+is excluded from the assertion.
+
+---
+
+### Fix 10 — Tests 3.3 / 4.1 / 4.2: strict mode violation matching message text across multiple locations
+**Commit:** `1b9f2d8`
+**Files:** `e2e/tests/conversation.spec.ts`, `e2e/tests/realtime.spec.ts`
+
+**Root cause:**
+After Fix 8, the `message.new` WS event correctly delivered the new message
+to the thread. Simultaneously, the `conversation.updated` global event updated
+the `lastMessage` field on both sidebar columns (InboxColumn and
+MyOngoingColumn). `page.getByText(msg)` therefore resolved to 3–4 DOM nodes
+(thread bubble + 2 card previews + sometimes the textarea), and Playwright's
+strict mode threw immediately on multi-match.
+
+**Fix:**
+Scoped the message-visible assertion to `div.rounded-2xl` — the CSS class on
+the `MessageBubble` content wrapper. This is unique to the thread and never
+applied to card preview paragraphs or the composer textarea.
+
+---
+
+## All Tests Passing
+
+All 14 tests pass as of commit `1b9f2d8`. Total: 10 fixes across backend,
+frontend, infrastructure, and E2E test code.
