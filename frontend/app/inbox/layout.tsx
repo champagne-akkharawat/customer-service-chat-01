@@ -6,10 +6,13 @@ import { useAuth } from '@/lib/auth/AuthContext'
 import { AgentBar } from '@/components/layout/AgentBar'
 import { InboxColumn } from '@/components/inbox/InboxColumn'
 import { MyOngoingColumn } from '@/components/inbox/MyOngoingColumn'
+import { useWsService } from '@/lib/ws/useWsService'
 
 export default function InboxLayout({ children }: { children: React.ReactNode }) {
   const { token } = useAuth()
   const router = useRouter()
+
+  useWsService()
 
   useEffect(() => {
     if (token === null) {

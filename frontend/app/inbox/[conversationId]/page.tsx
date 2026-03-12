@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth/AuthContext'
 import { useStore } from '@/lib/store/useStore'
 import { getConversation, getMessages } from '@/lib/api/conversations'
 import { getCustomer } from '@/lib/api/customers'
+import { openConversation, closeConversation } from '@/lib/ws/wsService'
 import type { Conversation, Customer } from '@/lib/api/types'
 import { ConversationHeader } from '@/components/conversation/ConversationHeader'
 import { MessageThread } from '@/components/conversation/MessageThread'
@@ -37,12 +38,14 @@ export default function ConversationPage() {
       .then(([conv, msgs]) => {
         setConversation(conv)
         setMessages(msgs)
+        openConversation(conversationId)
         return getCustomer(conv.customer.customerId, token)
       })
       .then(setCustomer)
       .catch(console.error)
 
     return () => {
+      closeConversation(conversationId)
       setActiveConversation(null)
       setMessages([])
     }
