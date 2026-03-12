@@ -6,11 +6,12 @@ import (
 	"github.com/aura/cs-chat/internal/pubsub"
 	"github.com/aura/cs-chat/internal/repository"
 	"github.com/aura/cs-chat/internal/service"
+	"github.com/aura/cs-chat/internal/ws"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 )
 
-func NewRouter(pool *pgxpool.Pool, redisClient *redis.Client, publisher *pubsub.Publisher) http.Handler {
+func NewRouter(pool *pgxpool.Pool, redisClient *redis.Client, publisher *pubsub.Publisher, hub *ws.Hub) http.Handler {
 	// Repos
 	agentRepo := repository.NewAgentRepo(pool)
 	sessionRepo := repository.NewSessionRepo(redisClient)
@@ -32,6 +33,7 @@ func NewRouter(pool *pgxpool.Pool, redisClient *redis.Client, publisher *pubsub.
 	msgH := NewMessageHandler(msgSvc)
 	customerH := NewCustomerHandler(customerSvc)
 	channelH := NewChannelHandler(channelSvc)
+	wsH := NewWSHandler(hub, sessionRepo)
 
 	auth := func(h http.HandlerFunc) http.HandlerFunc {
 		return RequireAuth(sessionRepo, h)
@@ -51,6 +53,8 @@ func NewRouter(pool *pgxpool.Pool, redisClient *redis.Client, publisher *pubsub.
 
 	mux.HandleFunc("GET /customers/{id}", auth(customerH.Get))
 	mux.HandleFunc("GET /channels", auth(channelH.List))
+
+	mux.HandleFunc("GET /ws", wsH.Upgrade)
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
