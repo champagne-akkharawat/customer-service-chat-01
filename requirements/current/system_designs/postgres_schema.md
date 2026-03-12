@@ -49,13 +49,17 @@ CREATE TABLE conversations (
 );
 
 CREATE TABLE conversation_histories (
-  message_id      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  conversation_id UUID NOT NULL REFERENCES conversations(conversation_id),
-  sender_type     TEXT NOT NULL CHECK (sender_type IN ('agent', 'customer')),
-  sender_agent_id UUID REFERENCES agents(agent_id),  -- NULL when sender_type = 'customer'
-  content         TEXT NOT NULL,
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+  message_id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id   UUID NOT NULL REFERENCES conversations(conversation_id),
+  sender_type       TEXT NOT NULL CHECK (sender_type IN ('agent', 'customer')),
+  sender_agent_id   UUID REFERENCES agents(agent_id),  -- NULL when sender_type = 'customer'
+  sender_name       TEXT NOT NULL,
+  sender_short_name TEXT NOT NULL,
+  content           TEXT NOT NULL,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- sender_name / sender_short_name are denormalized at write time so message history
+-- remains readable even if the agent or customer record is later modified.
 ```
 
 ---

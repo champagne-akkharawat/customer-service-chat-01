@@ -91,7 +91,6 @@ function reconnect():
     store.dispatch(RELOAD_MESSAGES(store.activeConversationId))
 ```
 
-`fromEventId` uses the last `eventId` seen in the thread — the server returns only messages with `event_id > lastKnownEventId`, closing the gap cleanly.
 
 ---
 

@@ -192,12 +192,10 @@ function listByConversation(conversationId):
 // Repository
 function messageRepo.findByConversation(conversationId):
   return db.query("""
-    SELECT m.message_id, m.sender_type, m.content, m.created_at,
-           a.full_name, a.short_name
-    FROM conversation_histories m
-    LEFT JOIN agents a ON m.sender_agent_id = a.agent_id
-    WHERE m.conversation_id = $1
-    ORDER BY m.created_at ASC
+    SELECT message_id, sender_type, sender_name, sender_short_name, content, created_at
+    FROM conversation_histories
+    WHERE conversation_id = $1
+    ORDER BY created_at ASC
   """, conversationId)
 ```
 
@@ -217,21 +215,22 @@ function handleSendMessage(request):
 function send(conversationId, agent, content):
   conversation = conversationRepo.findById(conversationId)
   if not conversation: throw NotFoundError()
-  message = messageRepo.insert(conversationId, agent.agentId, content)
+  message = messageRepo.insert(conversationId, agent.agentId, agent.fullName, agent.shortName, content)
   sqs.publish(OUTGOING_QUEUE, { conversationId, message })
   events.publish("events:conversation:" + conversationId, {
     event: "message.new",
-    data: { conversationId, message: toMessageDto(message, agent) }
+    data: { conversationId, message: toMessageDto(message) }
   })
   return message
 
 // Repository
-function messageRepo.insert(conversationId, agentId, content):
+function messageRepo.insert(conversationId, agentId, senderName, senderShortName, content):
   return db.queryOne("""
-    INSERT INTO conversation_histories (conversation_id, sender_type, sender_agent_id, content)
-    VALUES ($1, 'agent', $2, $3)
+    INSERT INTO conversation_histories
+      (conversation_id, sender_type, sender_agent_id, sender_name, sender_short_name, content)
+    VALUES ($1, 'agent', $2, $3, $4, $5)
     RETURNING message_id, created_at
-  """, conversationId, agentId, content)
+  """, conversationId, agentId, senderName, senderShortName, content)
 ```
 
 ---

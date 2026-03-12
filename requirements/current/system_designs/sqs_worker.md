@@ -2,9 +2,17 @@
 
 Selected option: **Option C — Dedicated Ingestion Service**. Options A and B archived to `requirements/past/sqs_worker_options_a_b.md`.
 
-Each incoming SQS message represents a customer-sent message from an external channel (LINE/IG/FB), pre-unified by an upstream service.
+Each incoming SQS message represents a customer-sent message from an external channel (LINE/IG/FB), pre-unified by an upstream service. The upstream service is responsible for resolving channel-specific user identities to internal customer UUIDs before publishing.
 
-Payload shape assumed: `{ externalCustomerId, channelId, customerInfo, content }`
+## Incoming SQS Message Payload
+
+```json
+{
+  "customerId": "uuid",
+  "channelId":  1,
+  "content":    "string"
+}
+```
 
 ---
 
@@ -26,14 +34,14 @@ Owns the full customer-initiated message lifecycle. REST services remain focused
 
 ```
 function ingestService.receive(payload):
-  customer = ingestRepo.findOrCreateCustomer(payload.externalCustomerId, payload.customerInfo)
-  { conversation, isNew } = ingestRepo.findOrCreateConversation(customer.customerId, payload.channelId)
-  message = ingestRepo.insertMessage(conversation.conversationId, payload.content)
+  customer = ingestRepo.findCustomer(payload.customerId)
+  { conversation, isNew } = ingestRepo.findOrCreateConversation(payload.customerId, payload.channelId)
+  message = ingestRepo.insertMessage(conversation.conversationId, customer.fullName, customer.shortName, payload.content)
 
   if isNew:
     redis.publish("events:global", JSON.stringify({
       event: "conversation.new",
-      data: toConversationDto(conversation, customer, message)
+      data: toConversationDto(conversation, message)
     }))
   else:
     redis.publish("events:conversation:" + conversation.conversationId, JSON.stringify({
@@ -49,15 +57,13 @@ function ingestService.receive(payload):
 Queries tailored to ingestion — not shared with REST repositories.
 
 ```
-function ingestRepo.findOrCreateCustomer(externalId, info):
-  row = db.queryOne("SELECT * FROM customers WHERE external_id = $1", externalId)
-  if row: return row
-  return db.queryOne("INSERT INTO customers (...) VALUES (...) RETURNING *", info)
+function ingestRepo.findCustomer(customerId):
+  return db.queryOne("SELECT full_name, short_name FROM customers WHERE customer_id = $1", customerId)
 
 function ingestRepo.findOrCreateConversation(customerId, channelId):
   row = db.queryOne("""
     SELECT * FROM conversations
-    WHERE customer_id = $1 AND channel_id = $2 AND status != 'closed'
+    WHERE customer_id = $1 AND channel_id = $2 AND status IN ('waiting', 'ongoing')
     ORDER BY created_at DESC LIMIT 1
   """, customerId, channelId)
   if row: return { conversation: row, isNew: false }
@@ -68,12 +74,13 @@ function ingestRepo.findOrCreateConversation(customerId, channelId):
   """, customerId, channelId)
   return { conversation: row, isNew: true }
 
-function ingestRepo.insertMessage(conversationId, content):
+function ingestRepo.insertMessage(conversationId, senderName, senderShortName, content):
   return db.queryOne("""
-    INSERT INTO conversation_histories (conversation_id, sender_type, content)
-    VALUES ($1, 'customer', $2)
+    INSERT INTO conversation_histories
+      (conversation_id, sender_type, sender_name, sender_short_name, content)
+    VALUES ($1, 'customer', $2, $3, $4)
     RETURNING *
-  """, conversationId, content)
+  """, conversationId, senderName, senderShortName, content)
 ```
 
 ---
