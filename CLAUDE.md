@@ -1,3 +1,8 @@
+## Archiving Unselected Proposals
+When asked to archive unselected proposals for a design document:
+1. Update the current design file to show only the selected option, adding a header: `Selected option: **Option X — Name**. Options Y and Z archived to \`requirements/past/<filename>_options_y_z.md\`.`
+2. Create `requirements/past/<filename>_options_y_z.md` with the unselected options, adding a header explaining which option was chosen and where the current design lives.
+
 ## Plan Implementation Workflow
 When asked to implement according to a plan, once done: mark that phase as done in the plan file, stage all changes (`git add`), generate a commit message, then commit
 

@@ -154,19 +154,11 @@ Fetch full metadata for a single conversation.
 
 #### `GET /conversations/:id/messages`
 
-**Query params**
-
-| Param | Type | Required | Description |
-|---|---|---|---|
-| `from_event_id` | int | No | Return messages with `eventId` ≥ this value |
-| `to_event_id` | int | No | Return messages with `eventId` ≤ this value |
-
 **Response `200`**
 ```json
 [
   {
     "messageId": "uuid",
-    "eventId": "int",
     "sender": {
       "type": "agent | customer",
       "fullName": "string",
@@ -196,7 +188,6 @@ Send a reply in the conversation. The backend writes the message to the database
 ```json
 {
   "messageId": "uuid",
-  "eventId": "int",
   "sender": {
     "type": "agent",
     "fullName": "string",
@@ -257,13 +248,13 @@ Send a reply in the conversation. The backend writes the message to the database
   "customerId": "uuid",
   "fullName": "string",
   "shortName": "string",
-  "channel": "LINE | IG | FB",
   "phone": "string | null",
   "email": "string | null",
   "location": "string | null",
   "conversationStatus": "waiting | ongoing"
 }
 ```
+> A customer may have conversations on multiple channels. `channel` is no longer a top-level customer field — it belongs to each individual conversation. `conversationStatus` is derived from the customer's most recent open conversation.
 
 ---
 
@@ -364,7 +355,6 @@ A new message has arrived in a conversation. The client should append it to the 
     "conversationId": "uuid",
     "message": {
       "messageId": "uuid",
-      "eventId": "int",
       "sender": {
         "type": "agent | customer",
         "fullName": "string",
