@@ -119,3 +119,13 @@ INSERT INTO conversation_histories (conversation_id, sender_type, sender_agent_i
   ('d1000000-0000-0000-0000-000000000005', 'customer', NULL,                                    'Malee Srisuk', 'Malee', 'ต้องการจองโปรแกรม detox ค่ะ', NOW() - INTERVAL '20 minutes'),
   ('d1000000-0000-0000-0000-000000000005', 'agent',    'a1000000-0000-0000-0000-000000000001', 'Alice Chen',   'Alice', 'สวัสดีครับ ยินดีช่วยเหลือ มีโปรแกรม 3 วัน 5 วัน และ 7 วันครับ', NOW() - INTERVAL '3 minutes')
 ON CONFLICT DO NOTHING;
+
+-- Tell the Go migration runner that these migrations were already applied via init.sql
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version    TEXT PRIMARY KEY,
+    applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+INSERT INTO schema_migrations (version) VALUES
+  ('001_initial_schema.sql'),
+  ('002_seed_data.sql')
+ON CONFLICT DO NOTHING;
