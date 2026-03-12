@@ -23,23 +23,23 @@ const AuthContext = createContext<AuthState>({
   logout: () => {},
 })
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [agent, setAgent] = useState<Agent | null>(null)
-  const [token, setToken] = useState<string | null>(null)
+function readStorage<T>(key: string, parse: (v: string) => T): T | null {
+  if (typeof window === 'undefined') return null
+  const raw = localStorage.getItem(key)
+  if (!raw) return null
+  try {
+    return parse(raw)
+  } catch {
+    localStorage.removeItem(key)
+    return null
+  }
+}
 
-  useEffect(() => {
-    const storedToken = localStorage.getItem('auth_token')
-    const storedAgent = localStorage.getItem('auth_agent')
-    if (storedToken && storedAgent) {
-      try {
-        setToken(storedToken)
-        setAgent(JSON.parse(storedAgent))
-      } catch {
-        localStorage.removeItem('auth_token')
-        localStorage.removeItem('auth_agent')
-      }
-    }
-  }, [])
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  // Lazy initialisers read localStorage synchronously on the first client render,
+  // preventing the token=null flash that would otherwise trigger the auth redirect.
+  const [token, setToken] = useState<string | null>(() => readStorage('auth_token', (v) => v))
+  const [agent, setAgent] = useState<Agent | null>(() => readStorage('auth_agent', JSON.parse))
 
   const login = useCallback((newToken: string, newAgent: Agent) => {
     localStorage.setItem('auth_token', newToken)
