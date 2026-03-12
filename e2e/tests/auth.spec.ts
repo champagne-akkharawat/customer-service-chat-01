@@ -31,6 +31,11 @@ test.describe('Suite 1 — Authentication', () => {
     await loginViaApi(page, ALICE, '/inbox')
     await expect(page).toHaveURL(/\/inbox/)
 
+    // Wait for the inbox to settle before clicking Logout
+    await expect(
+      page.getByRole('button', { name: /Somchai|Nopporn|Malee/i }).first()
+    ).toBeVisible({ timeout: 10_000 })
+
     await page.getByRole('button', { name: 'Logout' }).click()
     await expect(page).toHaveURL(/\/login/, { timeout: 8_000 })
 

@@ -4,6 +4,10 @@ import { ALICE, loginViaApi } from '../helpers/auth'
 test.describe('Suite 2 — Inbox', () => {
   test.beforeEach(async ({ page }) => {
     await loginViaApi(page, ALICE, '/inbox')
+    // Wait for conversation cards to be visible (data fully loaded and stable)
+    await expect(
+      page.getByRole('button', { name: /Somchai|Nopporn|Malee/i }).first()
+    ).toBeVisible({ timeout: 10_000 })
   })
 
   test('2.1 conversations load after login', async ({ page }) => {
@@ -17,7 +21,7 @@ test.describe('Suite 2 — Inbox', () => {
   })
 
   test('2.2 LINE channel filter shows only LINE conversations', async ({ page }) => {
-    await page.getByRole('button', { name: 'LINE' }).click()
+    await page.getByRole('button', { name: 'LINE', exact: true }).click()
 
     // Seed: Somchai on LINE (d1) and Malee on LINE (d5) — both should be visible
     await expect(page.getByRole('button', { name: /Somchai/i }).first()).toBeVisible()

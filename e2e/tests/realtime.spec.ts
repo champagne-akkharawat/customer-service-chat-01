@@ -5,46 +5,46 @@ const API = 'http://localhost:8080'
 
 test.describe('Suite 4 — Real-time (WebSocket)', () => {
   test('4.1 sent message appears in thread via WebSocket echo — no page reload', async ({ page }) => {
-    // Alice sends a message to her conversation; the reply travels:
-    //   POST /messages → backend → Redis pub/sub → WS hub → browser → store → render
     await loginViaApi(page, ALICE, `/inbox/${CONV.d2}`)
+    // Wait for messages to be loaded and stable
+    await expect(page.getByText('Hello, I would like to book a massage session')).toBeVisible({ timeout: 10_000 })
 
     const composer = page.getByPlaceholder(/Type a message/i)
-    await expect(composer).toBeVisible()
-
     const msg = `WS echo ${Date.now()}`
     await composer.fill(msg)
 
-    // Intercept navigation to confirm no full reload occurs
+    // Track whether a full page navigation occurred
     let navigated = false
-    page.on('framenavigated', () => { navigated = true })
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame()) navigated = true
+    })
 
     await page.getByRole('button', { name: 'Send' }).click()
 
-    // Message appears
-    await expect(page.getByText(msg)).toBeVisible()
+    // Message appears via WS echo (POST → backend → Redis → hub → browser)
+    await expect(page.getByText(msg)).toBeVisible({ timeout: 8_000 })
     expect(navigated).toBe(false)
   })
 
-  test('4.2 message sent by one agent appears in another agent\'s open conversation', async ({ browser }) => {
-    // Page 1 — Alice opens the conversation
+  test("4.2 message sent by one agent appears in another agent's open conversation", async ({ browser }) => {
+    // Page 1 — Alice opens conversation d2 and waits for it to stabilise
     const ctxAlice = await browser.newContext()
     const pageAlice = await ctxAlice.newPage()
     await loginViaApi(pageAlice, ALICE, `/inbox/${CONV.d2}`)
-    await expect(pageAlice.getByPlaceholder(/Type a message/i)).toBeVisible()
+    await expect(pageAlice.getByText('Hello, I would like to book a massage session')).toBeVisible({ timeout: 10_000 })
 
-    // Page 2 — Bob opens the same conversation (to receive WS events for it)
+    // Page 2 — Bob opens the same conversation (subscribes to its WS channel)
     const ctxBob = await browser.newContext()
     const pageBob = await ctxBob.newPage()
     await loginViaApi(pageBob, BOB, `/inbox/${CONV.d2}`)
-    await expect(pageBob.getByPlaceholder(/Type a message/i)).toBeVisible()
+    await expect(pageBob.getByText('Hello, I would like to book a massage session')).toBeVisible({ timeout: 10_000 })
 
     // Alice sends a message
     const msg = `Cross-agent ${Date.now()}`
     await pageAlice.getByPlaceholder(/Type a message/i).fill(msg)
     await pageAlice.getByRole('button', { name: 'Send' }).click()
 
-    // Bob's view should receive the new message via WebSocket
+    // Bob receives it via WebSocket without any user action
     await expect(pageBob.getByText(msg)).toBeVisible({ timeout: 8_000 })
 
     await ctxAlice.close()

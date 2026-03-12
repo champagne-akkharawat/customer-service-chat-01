@@ -1,4 +1,4 @@
-import { type Page, type APIRequestContext } from '@playwright/test'
+import { type Page, type APIRequestContext, expect } from '@playwright/test'
 
 const API = 'http://localhost:8080'
 
@@ -19,10 +19,15 @@ export const CONV = {
   d5: 'd1000000-0000-0000-0000-000000000005',
 }
 
-/** Log in via API, inject the token into localStorage, then navigate to `path`. */
+/**
+ * Log in via the API, inject the session into localStorage, then navigate to
+ * `path`.  Because AuthContext now reads localStorage synchronously via a lazy
+ * useState initialiser, the token is available on the very first render —
+ * eliminating the token=null flash that used to trigger the layout redirect.
+ */
 export async function loginViaApi(
   page: Page,
-  user: { email: string; password: string },
+  user: { email: string; password: string; fullName: string },
   path = '/inbox',
 ) {
   const res = await page.request.post(`${API}/auth/login`, {
@@ -30,7 +35,7 @@ export async function loginViaApi(
   })
   const { token, agent } = await res.json()
 
-  // Navigate first so localStorage is on the right origin
+  // Navigate first to establish the origin, then set localStorage
   await page.goto('/')
   await page.evaluate(
     ({ token, agent }: { token: string; agent: object }) => {
@@ -41,7 +46,9 @@ export async function loginViaApi(
   )
 
   await page.goto(path)
-  return { token, agent }
+
+  // Wait until the AgentBar name is visible (confirms layout rendered with auth)
+  await expect(page.getByText(user.fullName)).toBeVisible({ timeout: 10_000 })
 }
 
 /** Acquire an API token without touching a browser page (useful for background API calls). */
