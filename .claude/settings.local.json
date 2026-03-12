@@ -29,7 +29,9 @@
       "Bash(mkdir -p /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend/src/app/api/conversations/[id]/messages)",
       "Bash(mkdir -p /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend/src/app/api/customers/[id])",
       "Bash(npx tsc:*)",
-      "Bash(pnpm test:*)"
+      "Bash(pnpm test:*)",
+      "Bash(mv \"user story.md\" \"user story 02.md\" backend_requirements.md wireframe_4.html wireframe_login.html requirements/current/)",
+      "Bash(mv wireframe.html wireframe.png wireframe_2.html wireframe_3a.html wireframe_3b.html wireframe_3c.html requirements/past/)"
     ]
   }
 }

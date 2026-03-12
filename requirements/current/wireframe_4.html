@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Wellness — Unified Inbox Wireframe 4</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; background: #f0f0f0; display: flex; align-items: flex-start; justify-content: center; padding: 32px; min-height: 100vh; }
+
+    /* ── App shell ───────────────────────────────────── */
+    .app-shell {
+      width: 1280px; height: 860px;
+      display: flex; flex-direction: column;
+      border: 2px solid #9ca3af; border-radius: 8px; overflow: hidden;
+      background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,.12);
+    }
+
+    /* ── Top agent bar (from 3a) ─────────────────────── */
+    .top-agent-bar {
+      width: 100%; height: 36px; background: #1f2937;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; flex-shrink: 0;
+    }
+    .top-bar-left { display: flex; align-items: center; gap: 8px; }
+    .top-bar-name { font-size: 12px; font-weight: 600; color: #f9fafb; }
+    .top-bar-online { font-size: 11px; color: #34d399; }
+    .top-bar-right { display: flex; align-items: center; gap: 10px; }
+    .top-bar-label { font-size: 11px; color: #9ca3af; }
+    .btn-logout {
+      background: none; border: 1px solid #4b5563; border-radius: 5px;
+      padding: 3px 10px; font-size: 10px; color: #d1d5db; cursor: pointer;
+    }
+    .btn-logout:hover { border-color: #6b7280; color: #f9fafb; }
+
+    /* ── Columns row ─────────────────────────────────── */
+    .columns-row { display: flex; flex: 1; min-height: 0; }
+
+    /* ── Left column ─────────────────────────────────── */
+    .left-col { width: 240px; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; flex-shrink: 0; background: #f9fafb; }
+    .col-header { padding: 10px 12px 6px; border-bottom: 1px solid #e5e7eb; background: #fff; }
+    .col-title { font-size: 11px; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: .06em; }
+    .search-bar { margin: 8px 10px; display: flex; align-items: center; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 8px; gap: 6px; }
+    .search-icon { color: #9ca3af; font-size: 11px; }
+    .search-placeholder { color: #9ca3af; font-size: 11px; }
+    .filter-chips { display: flex; gap: 4px; padding: 0 10px 8px; flex-wrap: wrap; }
+    .chip { font-size: 9px; font-weight: 600; padding: 2px 7px; border-radius: 99px; border: 1px solid #d1d5db; color: #6b7280; background: #fff; cursor: pointer; }
+    .chip.active { border-color: #6366f1; color: #6366f1; background: #eef2ff; }
+    .section-label { font-size: 10px; font-weight: 700; color: #9ca3af; padding: 8px 12px 4px; text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; justify-content: space-between; }
+    .badge { background: #ef4444; color: #fff; border-radius: 99px; padding: 1px 6px; font-size: 9px; font-weight: 700; }
+    .badge.grey { background: #9ca3af; }
+    .contact-list { overflow-y: auto; }
+    .contact-card { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background .1s; }
+    .contact-card:hover { background: #f3f4f6; }
+    .contact-card.selected { background: #eef2ff; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; position: relative; }
+    .channel-dot { position: absolute; bottom: -2px; right: -2px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; font-size: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+    .ch-line { background: #06b050; }
+    .ch-ig  { background: #e1306c; }
+    .ch-fb  { background: #1877f2; }
+    .card-body { flex: 1; min-width: 0; }
+    .card-name { font-size: 11px; font-weight: 600; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-preview { font-size: 10px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .card-channel { font-size: 9px; color: #9ca3af; margin-top: 2px; }
+    .card-owner { font-size: 9px; color: #9ca3af; margin-top: 1px; }
+    .card-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+    .card-time { font-size: 9px; color: #9ca3af; }
+    .unread-dot { width: 8px; height: 8px; background: #6366f1; border-radius: 50%; }
+    .divider { height: 1px; background: #e5e7eb; margin: 4px 0; }
+
+    /* ── Secondary column ────────────────────────────── */
+    .secondary-col { width: 200px; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; flex-shrink: 0; background: #f9fafb; }
+
+    /* ── Main workspace ───────────────────────────────── */
+    .main-workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .profile-header { height: 64px; border-bottom: 1px solid #e5e7eb; background: #fff; display: flex; align-items: center; padding: 0 16px; gap: 12px; flex-shrink: 0; }
+    .profile-avatar { width: 40px; height: 40px; border-radius: 50%; background: #d1d5db; position: relative; flex-shrink: 0; }
+    .profile-info { flex: 1; }
+    .profile-name { font-size: 13px; font-weight: 700; color: #111827; }
+    .profile-sub { font-size: 11px; color: #9ca3af; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .status-pill { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #fef3c7; color: #d97706; }
+    .status-pill.ongoing { background: #d1fae5; color: #059669; }
+    .thread-area { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
+    .bubble-row { display: flex; gap: 8px; align-items: flex-end; }
+    .bubble-row.agent { flex-direction: row-reverse; }
+    .bubble-avatar { width: 24px; height: 24px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
+    .bubble { max-width: 60%; padding: 8px 12px; border-radius: 12px; font-size: 11px; color: #374151; line-height: 1.5; }
+    .bubble.customer { background: #fff; border: 1px solid #e5e7eb; border-bottom-left-radius: 2px; }
+    .bubble.agent    { background: #6366f1; color: #fff; border-bottom-right-radius: 2px; }
+    .bubble-time { font-size: 9px; color: #9ca3af; margin-bottom: 2px; }
+    .composer { border-top: 1px solid #e5e7eb; background: #fff; flex-shrink: 0; }
+    .composer-input { min-height: 64px; padding: 10px 12px; font-size: 11px; color: #9ca3af; }
+    .composer-footer { display: flex; align-items: center; justify-content: flex-end; padding: 6px 12px 8px; }
+    .btn-primary { background: #6366f1; border: none; border-radius: 6px; padding: 5px 18px; font-size: 11px; cursor: pointer; color: #fff; font-weight: 600; }
+
+    /* ── Right panel ──────────────────────────────────── */
+    .right-panel { width: 240px; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; flex-shrink: 0; background: #fff; overflow-y: auto; }
+    .panel-section { padding: 12px 14px; border-bottom: 1px solid #f3f4f6; }
+    .panel-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; margin-bottom: 10px; }
+    .info-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+    .info-label { font-size: 10px; color: #9ca3af; }
+    .info-value { font-size: 11px; color: #111827; font-weight: 500; }
+    .big-avatar { width: 56px; height: 56px; border-radius: 50%; background: #d1d5db; margin: 0 auto 10px; position: relative; }
+    .big-channel-dot { position: absolute; bottom: 0; right: 0; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; font-size: 9px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+    .big-name   { text-align: center; font-size: 13px; font-weight: 700; color: #111827; margin-bottom: 2px; }
+    .big-handle { text-align: center; font-size: 10px; color: #9ca3af; }
+
+    /* Agent initials circle */
+    .agent-circle {
+      width: 20px; height: 20px; border-radius: 50%; background: #6366f1;
+      color: #fff; font-size: 9px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Assignment action buttons (from 3b) */
+    .assignment-btn {
+      width: 100%; height: 28px; border-radius: 6px; font-size: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-weight: 500;
+      margin-bottom: 5px;
+    }
+    .assignment-btn.ghost   { background: none; border: 1px solid #e5e7eb; color: #374151; }
+    .assignment-btn.primary { background: #6366f1; border: none; color: #fff; font-weight: 600; }
+
+    /* ── Page wrapper ─────────────────────────────────── */
+    .page-wrapper { display: flex; flex-direction: column; gap: 16px; }
+    .page-title { font-size: 18px; font-weight: 700; color: #111827; }
+    .page-sub   { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .col-labels { display: flex; }
+    .col-lbl { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #6366f1; text-align: center; padding: 4px 8px; border-bottom: 2px solid #6366f1; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <div>
+    <div class="page-title">Unified Inbox — Wireframe 4</div>
+    <div class="page-sub">Aura Wellness · Customer Service Chat · 2026-03-12</div>
+  </div>
+
+  <div class="col-labels">
+    <div class="col-lbl" style="width:240px">① Left column</div>
+    <div class="col-lbl" style="width:200px">② Secondary column</div>
+    <div class="col-lbl" style="flex:1">③ Main workspace</div>
+    <div class="col-lbl" style="width:240px">④ Right panel</div>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- TOP AGENT BAR (from 3a) + logout button -->
+    <div class="top-agent-bar">
+      <div class="top-bar-left">
+        <div class="agent-circle">SK</div>
+        <span class="top-bar-name">Sarah K.</span>
+        <span class="top-bar-online">● Online</span>
+      </div>
+      <div class="top-bar-right">
+        <span class="top-bar-label">You are logged in as Sarah K.</span>
+        <button class="btn-logout">Log out</button>
+      </div>
+    </div>
+
+    <!-- COLUMNS ROW -->
+    <div class="columns-row">
+
+      <!-- ① LEFT COLUMN -->
+      <div class="left-col">
+        <div class="col-header"><div class="col-title">Inbox</div></div>
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <span class="search-placeholder">Search by name or info…</span>
+        </div>
+        <div class="filter-chips">
+          <div class="chip active">All</div>
+          <div class="chip">LINE</div>
+          <div class="chip">IG</div>
+          <div class="chip">FB</div>
+        </div>
+
+        <div class="section-label">Waiting for pickup <span class="badge">3</span></div>
+        <div class="contact-list" style="max-height: 175px; overflow-y:auto;">
+          <!-- Waiting cards have no owner yet -->
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-line">L</div></div>
+            <div class="card-body">
+              <div class="card-name">Somchai P.</div>
+              <div class="card-preview">สวัสดีครับ ขอสอบถาม…</div>
+              <div class="card-channel">LINE</div>
+            </div>
+            <div class="card-meta"><div class="card-time">2m</div><div class="unread-dot"></div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-ig">I</div></div>
+            <div class="card-body">
+              <div class="card-name">@wellness_fan</div>
+              <div class="card-preview">Hi! Is this product available?</div>
+              <div class="card-channel">Instagram</div>
+            </div>
+            <div class="card-meta"><div class="card-time">5m</div><div class="unread-dot"></div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-fb">F</div></div>
+            <div class="card-body">
+              <div class="card-name">Nattaporn K.</div>
+              <div class="card-preview">ต้องการสั่งสินค้า</div>
+              <div class="card-channel">Facebook</div>
+            </div>
+            <div class="card-meta"><div class="card-time">12m</div><div class="unread-dot"></div></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- All chat — inline owner display (from 3b) -->
+        <div class="section-label">All chat <span class="badge grey">12</span></div>
+        <div class="contact-list" style="flex:1; overflow-y:auto;">
+          <div class="contact-card selected">
+            <div class="avatar"><div class="channel-dot ch-line">L</div></div>
+            <div class="card-body">
+              <div class="card-name">Pranee S.</div>
+              <div class="card-preview">ขอบคุณค่ะ รอสักครู่</div>
+              <div class="card-channel">LINE</div>
+              <div class="card-owner">Owner: SK (you)</div>
+            </div>
+            <div class="card-meta"><div class="card-time">Now</div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-fb">F</div></div>
+            <div class="card-body">
+              <div class="card-name">Thanakorn W.</div>
+              <div class="card-preview">Can I get a refund?</div>
+              <div class="card-channel">Facebook</div>
+              <div class="card-owner">Owner: JT</div>
+            </div>
+            <div class="card-meta"><div class="card-time">1h</div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-ig">I</div></div>
+            <div class="card-body">
+              <div class="card-name">@healthy_life99</div>
+              <div class="card-preview">Followed up on order #1042</div>
+              <div class="card-channel">Instagram</div>
+              <div class="card-owner">Owner: AR</div>
+            </div>
+            <div class="card-meta"><div class="card-time">2h</div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-line">L</div></div>
+            <div class="card-body">
+              <div class="card-name">Anchan T.</div>
+              <div class="card-preview">ยังไม่ได้รับสินค้า</div>
+              <div class="card-channel">LINE</div>
+              <div class="card-owner">Owner: JT</div>
+            </div>
+            <div class="card-meta"><div class="card-time">3h</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② SECONDARY COLUMN — inline owner display (from 3b) -->
+      <div class="secondary-col">
+        <div class="col-header"><div class="col-title">My Ongoing</div></div>
+        <div class="section-label">Assigned to me <span class="badge grey">4</span></div>
+        <div class="contact-list">
+          <div class="contact-card selected">
+            <div class="avatar"><div class="channel-dot ch-line">L</div></div>
+            <div class="card-body">
+              <div class="card-name">Pranee S.</div>
+              <div class="card-preview">ขอบคุณค่ะ รอสักครู่</div>
+              <div class="card-channel">LINE</div>
+              <div class="card-owner">Owner: SK (you)</div>
+            </div>
+            <div class="card-meta"><div class="card-time">Now</div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-ig">I</div></div>
+            <div class="card-body">
+              <div class="card-name">@healthy_life99</div>
+              <div class="card-preview">Followed up on order</div>
+              <div class="card-channel">Instagram</div>
+              <div class="card-owner">Owner: SK (you)</div>
+            </div>
+            <div class="card-meta"><div class="card-time">2h</div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-fb">F</div></div>
+            <div class="card-body">
+              <div class="card-name">Malee R.</div>
+              <div class="card-preview">รอตรวจสอบค่ะ</div>
+              <div class="card-channel">Facebook</div>
+              <div class="card-owner">Owner: SK (you)</div>
+            </div>
+            <div class="card-meta"><div class="card-time">4h</div></div>
+          </div>
+          <div class="contact-card">
+            <div class="avatar"><div class="channel-dot ch-line">L</div></div>
+            <div class="card-body">
+              <div class="card-name">Kritsada M.</div>
+              <div class="card-preview">สินค้ามีใน stock ไหม</div>
+              <div class="card-channel">LINE</div>
+              <div class="card-owner">Owner: SK (you)</div>
+            </div>
+            <div class="card-meta"><div class="card-time">5h</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ MAIN WORKSPACE -->
+      <div class="main-workspace">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            <div class="channel-dot ch-line" style="position:absolute;bottom:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#06b050;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;">L</div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name">Pranee Srisuwan</div>
+            <div class="profile-sub">
+              <span>LINE · @pranee_sr</span>
+              <span class="status-pill ongoing">Ongoing</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="thread-area">
+          <div class="bubble-row">
+            <div class="bubble-avatar"></div>
+            <div>
+              <div class="bubble-time">Pranee S. · 10:32</div>
+              <div class="bubble customer">สวัสดีค่ะ อยากสอบถามเรื่องสินค้า Aura Calm มีแบบไหนบ้างคะ?</div>
+            </div>
+          </div>
+          <div class="bubble-row agent">
+            <div class="bubble-avatar" style="background:#a5b4fc;"></div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;">
+              <div class="bubble-time">Agent (You) · 10:34</div>
+              <div class="bubble agent">สวัสดีค่ะ คุณ Pranee ทาง Aura Calm มีให้เลือก 3 แบบนะคะ ...</div>
+            </div>
+          </div>
+          <div class="bubble-row">
+            <div class="bubble-avatar"></div>
+            <div>
+              <div class="bubble-time">Pranee S. · 10:36</div>
+              <div class="bubble customer">ขอบคุณค่ะ รอสักครู่นะคะ กำลังดูอยู่ค่ะ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <div class="composer-input">Type a reply to Pranee…</div>
+          <div class="composer-footer">
+            <button class="btn-primary">Send ↵</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ RIGHT PANEL -->
+      <div class="right-panel">
+
+        <!-- Customer identity -->
+        <div class="panel-section">
+          <div class="big-avatar"><div class="big-channel-dot ch-line">L</div></div>
+          <div class="big-name">Pranee Srisuwan</div>
+          <div class="big-handle">LINE · @pranee_sr</div>
+        </div>
+
+        <!-- Conversation assignment (from 3b, Join/Exit removed) -->
+        <div class="panel-section">
+          <div class="panel-section-title">Conversation Assignment</div>
+
+          <div class="info-row" style="margin-bottom:10px;">
+            <div class="info-label">Owner</div>
+            <div class="info-value" style="display:flex;align-items:center;gap:5px;">
+              <div class="agent-circle">SK</div>
+              <span>Sarah K. <span style="color:#9ca3af;font-weight:400;">(you)</span></span>
+            </div>
+          </div>
+
+          <button class="assignment-btn ghost">Take Ownership</button>
+          <button class="assignment-btn primary">Release Ownership</button>
+
+          <div style="font-size:9px;color:#9ca3af;font-style:italic;margin-top:6px;">
+            You are the owner of this conversation
+          </div>
+        </div>
+
+        <!-- Customer info -->
+        <div class="panel-section">
+          <div class="panel-section-title">Customer Info</div>
+          <div class="info-row"><div class="info-label">Phone</div><div class="info-value">+66 81 234 5678</div></div>
+          <div class="info-row"><div class="info-label">Email</div><div class="info-value">pranee@example.com</div></div>
+          <div class="info-row"><div class="info-label">Location</div><div class="info-value">Bangkok, TH</div></div>
+          <div class="info-row"><div class="info-label">Channel</div><div class="info-value">LINE Official</div></div>
+          <div class="info-row"><div class="info-label">Status</div><div class="info-value" style="color:#059669;">● Ongoing</div></div>
+        </div>
+
+      </div><!-- /right-panel -->
+
+    </div><!-- /columns-row -->
+  </div><!-- /app-shell -->
+
+</div><!-- /page-wrapper -->
+</body>
+</html>
