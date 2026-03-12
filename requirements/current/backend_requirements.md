@@ -181,7 +181,9 @@ Fetch full metadata for a single conversation.
 ---
 
 #### `POST /conversations/:id/messages`
-Send a reply in the conversation.
+Send a reply in the conversation. The backend writes the message to the database and publishes it to the **outgoing SQS queue** for downstream delivery to the channel. It does not call the channel API directly.
+
+> **Incoming messages** (from customers on any channel) are not received via a REST endpoint — they arrive pre-processed and unified from an **incoming SQS queue** consumed by a background worker.
 
 **Request**
 ```json

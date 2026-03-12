@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aura Wellness — Architecture Options 2 &amp; 3 (Archived)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      background: #f0f0f0;
+      padding: 32px;
+      color: #111827;
+    }
+
+    .page-title  { font-size: 20px; font-weight: 700; color: #111827; }
+    .page-sub    { font-size: 12px; color: #6b7280; margin-top: 4px; margin-bottom: 12px; }
+
+    .archive-note {
+      font-size: 11px; color: #374151; line-height: 1.6;
+      background: #fef2f2; border-left: 3px solid #f87171;
+      padding: 10px 14px; border-radius: 3px; margin-bottom: 28px; max-width: 860px;
+    }
+
+    .sqs-note {
+      font-size: 11px; color: #374151; line-height: 1.6;
+      background: #fffbeb; border-left: 3px solid #f59e0b;
+      padding: 10px 14px; border-radius: 3px; margin-bottom: 28px; max-width: 860px;
+    }
+
+    /* ── Architecture section ─────────────────────────── */
+    .arch { background: #fff; border: 2px solid #9ca3af; border-radius: 8px; padding: 24px 28px; margin-bottom: 32px; box-shadow: 0 4px 24px rgba(0,0,0,.08); }
+    .arch-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .arch-desc  { font-size: 11px; color: #6b7280; margin-bottom: 20px; line-height: 1.6; }
+
+    /* ── Diagram canvas ───────────────────────────────── */
+    .diagram { display: flex; flex-direction: column; align-items: center; gap: 0; margin-bottom: 20px; }
+
+    /* ── Layers ───────────────────────────────────────── */
+    .layer { display: flex; gap: 12px; justify-content: center; align-items: stretch; }
+
+    /* ── Boxes ────────────────────────────────────────── */
+    .box {
+      border-radius: 6px; padding: 8px 14px; font-size: 11px; font-weight: 600;
+      text-align: center; min-width: 120px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .box ul { list-style: none; text-align: left; margin-top: 4px; }
+    .box ul li { font-size: 10px; font-weight: 400; color: inherit; opacity: .85; }
+    .box ul li::before { content: "· "; }
+
+    .box.client   { background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1d4ed8; }
+    .box.server   { background: #eef2ff; border: 1.5px solid #a5b4fc; color: #4338ca; min-width: 160px; }
+    .box.service  { background: #eef2ff; border: 1.5px solid #a5b4fc; color: #4338ca; }
+    .box.db       { background: #faf5ff; border: 1.5px solid #d8b4fe; color: #7e22ce; }
+    .box.cache    { background: #fff7ed; border: 1.5px solid #fdba74; color: #c2410c; }
+    .box.broker   { background: #fefce8; border: 1.5px solid #fde047; color: #a16207; }
+    .box.gateway  { background: #f0fdf4; border: 1.5px solid #86efac; color: #15803d; }
+    .box.realtime { background: #fdf2f8; border: 1.5px solid #f0abfc; color: #a21caf; }
+    .box.queue    { background: #f0fdfa; border: 1.5px solid #5eead4; color: #0f766e; }
+
+    /* ── Arrows ───────────────────────────────────────── */
+    .arrow { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 2px 0; }
+    .arrow-line  { width: 1.5px; height: 16px; background: #9ca3af; }
+    .arrow-head  { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #9ca3af; }
+    .arrow-label { font-size: 9px; color: #6b7280; margin-top: 1px; }
+
+    .arrow-row { display: flex; justify-content: center; gap: 12px; align-items: flex-start; }
+
+    .h-arrow { display: flex; align-items: center; gap: 2px; align-self: center; }
+    .h-arrow-line     { height: 1.5px; width: 24px; background: #9ca3af; }
+    .h-arrow-head-r   { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 7px solid #9ca3af; }
+    .h-arrow-label    { font-size: 9px; color: #6b7280; white-space: nowrap; }
+
+    /* ── Tradeoffs ────────────────────────────────────── */
+    .tradeoffs { display: flex; gap: 16px; margin-top: 4px; }
+    .tradeoff-col { flex: 1; }
+    .tradeoff-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+    .tradeoff-title.pro { color: #15803d; }
+    .tradeoff-title.con { color: #b91c1c; }
+    .tradeoff-list { list-style: none; }
+    .tradeoff-list li { font-size: 10px; color: #374151; line-height: 1.6; padding-left: 12px; position: relative; }
+    .tradeoff-list li::before { position: absolute; left: 0; }
+    .tradeoff-title.pro + .tradeoff-list li::before { content: "+"; color: #15803d; font-weight: 700; }
+    .tradeoff-title.con + .tradeoff-list li::before { content: "−"; color: #b91c1c; font-weight: 700; }
+
+    .divider-h { height: 1px; background: #e5e7eb; margin: 16px 0; }
+
+    .arch-number {
+      display: inline-block; background: #6366f1; color: #fff;
+      font-size: 10px; font-weight: 700; border-radius: 99px;
+      padding: 2px 8px; margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-title">Architecture Options 2 &amp; 3 (Archived)</div>
+  <div class="page-sub">Aura Wellness · Customer Service Chat · 2026-03-12</div>
+
+  <div class="archive-note">
+    <strong>Archived:</strong> These options were not selected. Option 1 (Single-Server Monolith) was chosen for the current phase. These are kept for future reference.
+  </div>
+
+  <div class="sqs-note">
+    <strong>Messaging assumptions:</strong>
+    Incoming customer messages from all channels (LINE, IG, FB) arrive pre-processed and unified via an <strong>Incoming SQS queue</strong> — the backend consumes from it directly with no channel-specific parsing needed.
+    When an agent sends a reply, the backend publishes it to an <strong>Outgoing SQS queue</strong>. How the outgoing queue is consumed and delivered back to each channel is out of scope at this stage.
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ARCHITECTURE 2 — Separated REST + Realtime
+  ══════════════════════════════════════════════════════ -->
+  <div class="arch">
+    <div class="arch-number">Option 2</div>
+    <div class="arch-title">Separated REST and Realtime Servers</div>
+    <div class="arch-desc">
+      The REST API server and the WebSocket server are separate processes sharing one PostgreSQL database.
+      The REST server also runs an SQS consumer worker — incoming messages trigger conversation/message writes and
+      a Redis Pub/Sub event. The WebSocket server subscribes to Redis and broadcasts those events to connected agents.
+      Agent replies publish to the outgoing SQS from the REST server.
+    </div>
+
+    <div class="diagram">
+
+      <!-- Row 1 -->
+      <div class="layer">
+        <div class="box queue">Incoming SQS</div>
+        <div style="width:40px;"></div>
+        <div class="box client">Agent Browsers</div>
+        <div style="width:40px;"></div>
+        <div class="box queue">Outgoing SQS</div>
+      </div>
+
+      <div class="arrow-row">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div><div class="arrow-label">consume</div></div>
+        <div style="width:40px;"></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div><div class="arrow-label">REST</div></div>
+        <div style="width:0;"></div>
+        <div class="arrow" style="margin-left:-48px;flex-direction:column;align-items:center;">
+          <div class="arrow-line"></div><div class="arrow-head"></div><div class="arrow-label">WebSocket</div>
+        </div>
+        <div style="width:40px;"></div>
+        <div class="arrow" style="flex-direction:column-reverse;">
+          <div class="arrow-line"></div>
+          <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid #9ca3af;"></div>
+          <div class="arrow-label" style="margin-bottom:1px;margin-top:0;">publish</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Two servers -->
+      <div class="layer">
+        <div class="box server" style="min-width:160px;">
+          REST API Server
+          <ul>
+            <li>All REST endpoints</li>
+            <li>SQS consumer worker</li>
+            <li>Business logic</li>
+          </ul>
+        </div>
+
+        <div class="h-arrow" style="flex-direction:column;gap:4px;">
+          <div style="font-size:9px;color:#6b7280;">publish event</div>
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div class="h-arrow-line"></div><div class="h-arrow-head-r"></div>
+          </div>
+        </div>
+
+        <div class="box cache" style="min-width:120px;">
+          Redis<br><span style="font-size:10px;font-weight:400;">Pub/Sub</span>
+        </div>
+
+        <div class="h-arrow" style="flex-direction:column;gap:4px;">
+          <div style="font-size:9px;color:#6b7280;">subscribe</div>
+          <div style="display:flex;align-items:center;gap:2px;">
+            <div class="h-arrow-line"></div><div class="h-arrow-head-r"></div>
+          </div>
+        </div>
+
+        <div class="box realtime" style="min-width:150px;">
+          WebSocket Server
+          <ul>
+            <li>Agent connections</li>
+            <li>Event broadcast</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="arrow-row">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div style="width:294px;"></div>
+      </div>
+
+      <!-- Row 3: DB -->
+      <div class="layer">
+        <div class="box db">PostgreSQL<br><span style="font-size:10px;font-weight:400;">conversations, messages,<br>agents, customers, channels</span></div>
+      </div>
+
+    </div>
+
+    <div class="divider-h"></div>
+    <div class="tradeoffs">
+      <div class="tradeoff-col">
+        <div class="tradeoff-title pro">Pros</div>
+        <ul class="tradeoff-list">
+          <li>REST and WebSocket scale independently</li>
+          <li>WebSocket failure does not affect REST or SQS consumption</li>
+          <li>SQS consumer can be scaled by running more REST server instances</li>
+          <li>Still one shared database — simple data model</li>
+        </ul>
+      </div>
+      <div class="tradeoff-col">
+        <div class="tradeoff-title con">Cons</div>
+        <ul class="tradeoff-list">
+          <li>Redis is a single point of failure for real-time events</li>
+          <li>SQS consumer and REST API share the same process — heavy message bursts can affect API latency</li>
+          <li>More infrastructure to operate than Option 1</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       ARCHITECTURE 3 — Microservices
+  ══════════════════════════════════════════════════════ -->
+  <div class="arch">
+    <div class="arch-number">Option 3</div>
+    <div class="arch-title">Microservices with Message Broker</div>
+    <div class="arch-desc">
+      Each domain is an independent service with its own database. An API Gateway is the single entry point for
+      agent traffic. The Message Service runs a dedicated SQS consumer worker — incoming messages are written to
+      the Messages DB and published to an internal broker (e.g. Kafka) to notify other services. When an agent
+      sends a reply via the API Gateway, the Message Service publishes it to the outgoing SQS. A Notification
+      Service subscribes to the broker and manages all WebSocket connections to push real-time updates to agents.
+    </div>
+
+    <div class="diagram">
+
+      <!-- Row 1 -->
+      <div class="layer">
+        <div class="box queue" style="min-width:140px;">Incoming SQS<br><span style="font-size:10px;font-weight:400;">pre-unified messages</span></div>
+        <div style="width:60px;"></div>
+        <div class="box client" style="min-width:140px;">Agent Browsers</div>
+        <div style="width:60px;"></div>
+        <div class="box queue" style="min-width:140px;">Outgoing SQS<br><span style="font-size:10px;font-weight:400;">agent replies</span></div>
+      </div>
+
+      <div class="arrow-row">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div><div class="arrow-label">consumed by<br>Message Service</div></div>
+        <div style="width:60px;"></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div><div class="arrow-label">REST + WS</div></div>
+        <div style="width:60px;"></div>
+        <div class="arrow" style="flex-direction:column-reverse;">
+          <div class="arrow-line"></div>
+          <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid #9ca3af;"></div>
+          <div class="arrow-label" style="margin-bottom:1px;margin-top:0;">published by<br>Message Service</div>
+        </div>
+      </div>
+
+      <!-- Row 2: API Gateway -->
+      <div class="layer">
+        <div style="width:200px;"></div>
+        <div class="box gateway" style="min-width:200px; padding:10px 20px;">
+          API Gateway
+          <ul style="margin-top:6px;">
+            <li>Auth check</li>
+            <li>Route to services</li>
+          </ul>
+        </div>
+        <div style="width:200px;"></div>
+      </div>
+
+      <div class="arrow-row">
+        <div style="width:200px;"></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div><div class="arrow-label">route</div></div>
+        <div style="width:200px;"></div>
+      </div>
+
+      <!-- Row 3: Internal Message Broker -->
+      <div class="layer">
+        <div class="box broker" style="min-width:440px;">
+          Internal Message Broker (Kafka / RabbitMQ)
+          <ul style="display:flex;gap:24px;margin-top:4px;">
+            <li>message.created</li>
+            <li>conversation.updated</li>
+            <li>ownership.changed</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="arrow-row" style="gap:40px;">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+      </div>
+
+      <!-- Row 4: Domain services -->
+      <div class="layer" style="gap:10px;">
+        <div class="box service" style="min-width:105px;">
+          Auth<br>Service
+          <ul><li>Login/logout</li><li>Token verify</li></ul>
+        </div>
+        <div class="box service" style="min-width:105px;">
+          Conversation<br>Service
+          <ul><li>CRUD conversations</li><li>Ownership logic</li></ul>
+        </div>
+        <div class="box service" style="min-width:105px;">
+          Message<br>Service
+          <ul><li>SQS consumer</li><li>Store messages</li><li>Outgoing SQS pub</li></ul>
+        </div>
+        <div class="box realtime" style="min-width:105px;">
+          Notification<br>Service
+          <ul><li>WebSocket conns</li><li>Broker subscriber</li></ul>
+        </div>
+      </div>
+
+      <div class="arrow-row" style="gap:40px;">
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+        <div class="arrow"><div class="arrow-line"></div><div class="arrow-head"></div></div>
+      </div>
+
+      <!-- Row 5: Databases -->
+      <div class="layer" style="gap:10px;">
+        <div class="box db" style="min-width:105px;">Agents DB</div>
+        <div class="box db" style="min-width:105px;">Conversations DB<br><span style="font-size:9px;font-weight:400;">incl. channels table</span></div>
+        <div class="box db" style="min-width:105px;">Messages DB</div>
+        <div class="box cache" style="min-width:105px;">Redis<br><span style="font-size:10px;font-weight:400;">WS sessions</span></div>
+      </div>
+
+    </div>
+
+    <div class="divider-h"></div>
+    <div class="tradeoffs">
+      <div class="tradeoff-col">
+        <div class="tradeoff-title pro">Pros</div>
+        <ul class="tradeoff-list">
+          <li>SQS consumer (Message Service) scales independently from the API layer</li>
+          <li>Each service deploys and fails independently</li>
+          <li>Internal broker provides durable event replay if a service goes down</li>
+          <li>Clear domain boundaries make large-team development easier</li>
+        </ul>
+      </div>
+      <div class="tradeoff-col">
+        <div class="tradeoff-title con">Cons</div>
+        <ul class="tradeoff-list">
+          <li>Highest operational complexity — multiple deployments, databases, and two queues to manage</li>
+          <li>Distributed tracing and debugging is significantly harder</li>
+          <li>Overkill for early stage or small team</li>
+          <li>Inter-service latency adds up for synchronous flows</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
