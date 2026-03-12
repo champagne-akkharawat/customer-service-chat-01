@@ -1,5 +1,37 @@
 # Backend Requirements
 
+---
+
+## Common
+
+### Authorization
+All endpoints except `POST /auth/login` require a Bearer token in the `Authorization` header:
+```
+Authorization: Bearer <token>
+```
+The WebSocket connection is authenticated by passing the token as a query parameter on connect:
+```
+wss://host/ws?token=<token>
+```
+
+### Common Error Responses
+
+| Status | When |
+|---|---|
+| `400 Bad Request` | Malformed request body or invalid query params |
+| `401 Unauthorized` | Missing, invalid, or expired token |
+| `404 Not Found` | Requested resource does not exist |
+| `409 Conflict` | State conflict (see specific endpoint) |
+
+All error responses share this shape:
+```json
+{
+  "error": "string"
+}
+```
+
+---
+
 ## REST API
 
 ### Session / Agent Identity
@@ -27,6 +59,13 @@ Authenticate an agent and store identity in client-side state.
 }
 ```
 
+**Response `401`**
+```json
+{
+  "error": "invalid_credentials"
+}
+```
+
 ---
 
 #### `POST /auth/logout`
@@ -44,13 +83,13 @@ Invalidate the current session token.
 
 **Query params**
 
-| Param | Type | Values |
-|---|---|---|
-| `status` | string | `waiting` \| `ongoing` \| `all` |
-| `owned_by_agent_id` | uuid | filter to conversations owned by the given agent |
-| `channel` | string | `LINE` \| `IG` \| `FB` |
-| `search` | string | free text — matched against customer name and info |
-| `sort` | string | `recent` (default) |
+| Param | Type | Required | Description |
+|---|---|---|---|
+| `status` | string | No | `waiting` \| `ongoing` \| `all` |
+| `owned_by_agent_id` | uuid | No | Filter to conversations owned by the given agent |
+| `channel` | string | No | `LINE` \| `IG` \| `FB` |
+| `search` | string | No | Free text — matched against customer name and info |
+| `sort` | string | No | `recent` (default) |
 
 **Response `200`**
 ```json
@@ -77,6 +116,37 @@ Invalidate the current session token.
 ]
 ```
 > `owner` is `null` for conversations in the Waiting state.
+
+---
+
+### Conversation Detail
+
+#### `GET /conversations/:id`
+Fetch full metadata for a single conversation.
+
+**Response `200`**
+```json
+{
+  "conversationId": "uuid",
+  "status": "waiting | ongoing",
+  "channel": "LINE | IG | FB",
+  "customer": {
+    "customerId": "uuid",
+    "fullName": "string",
+    "shortName": "string"
+  },
+  "owner": {
+    "agentId": "uuid",
+    "fullName": "string",
+    "shortName": "string"
+  },
+  "lastMessage": {
+    "preview": "string",
+    "timestamp": "ISO 8601 string"
+  }
+}
+```
+> `owner` is `null` when the conversation has no owner.
 
 ---
 
@@ -203,7 +273,7 @@ Send a reply in the conversation.
 ```json
 [
   {
-    "channelId": "string",
+    "channelId": "int",
     "name": "string",
     "type": "LINE | IG | FB"
   }
@@ -239,7 +309,11 @@ A new conversation has been created. The client should insert it into the approp
       "fullName": "string",
       "shortName": "string"
     },
-    "owner": null,
+    "owner": {
+      "agentId": "uuid",
+      "fullName": "string",
+      "shortName": "string"
+    },
     "lastMessage": {
       "preview": "string",
       "timestamp": "ISO 8601 string"
@@ -247,6 +321,7 @@ A new conversation has been created. The client should insert it into the approp
   }
 }
 ```
+> `owner` is `null` when `status` is `"waiting"`.
 
 ---
 
