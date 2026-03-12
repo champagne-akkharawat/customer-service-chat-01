@@ -42,7 +42,12 @@
       "Bash(go get:*)",
       "Bash(grep -E \"^[^/]*\\(/[^/]*\\){0,3}$\")",
       "Bash(npm install:*)",
-      "Bash(npx playwright:*)"
+      "Bash(npx playwright:*)",
+      "Bash(corepack enable:*)",
+      "Bash(xargs grep:*)",
+      "Bash(xargs cat:*)",
+      "Bash(xargs ls:*)",
+      "Bash(find c:UsersUserRepositoriesaura-wellness-projectscustomer-service-chat-01e2etest-results -name *.md -o -name *.png)"
     ],
     "additionalDirectories": [
       "C:\\Users\\User\\Repositories\\aura-wellness-projects\\customer-service-chat-01\\frontend\\app\\inbox"
