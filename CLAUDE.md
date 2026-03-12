@@ -4,7 +4,7 @@ When asked to archive unselected proposals for a design document:
 2. Create `requirements/past/<filename>_options_y_z.md` with the unselected options, adding a header explaining which option was chosen and where the current design lives.
 
 ## Plan Implementation Workflow
-When asked to implement according to a plan, once done: mark that phase as done in the plan file, stage all changes (`git add`), generate a commit message, then commit
+When asked to implement according to a plan, once done: mark that phase as done in the plan file, stage all changes (`git add`), generate a commit message, then commit.
 
 ## Commit Message Format
 Unless stated otherwise, always append these two lines at the end of every commit message you generate,
