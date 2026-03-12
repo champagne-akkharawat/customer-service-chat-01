@@ -49,18 +49,22 @@ func (s *MessageService) Send(ctx context.Context, convID, agentID, content stri
 	}
 
 	// Dual publish: message.new to conversation channel + conversation.updated to global
+	// The message payload must match the MessageDTO / Message interface used by the frontend.
 	_ = s.publisher.Publish(ctx, fmt.Sprintf("events:conversation:%s", convID), map[string]any{
 		"event": "message.new",
 		"data": map[string]any{
 			"conversationId": convID,
 			"message": map[string]any{
-				"messageId":       msg.MessageID,
-				"senderType":      msg.SenderType,
-				"senderAgentId":   msg.SenderAgentID,
-				"senderName":      msg.SenderName,
-				"senderShortName": msg.SenderShortName,
-				"content":         msg.Content,
-				"createdAt":       msg.CreatedAt,
+				"messageId":      msg.MessageID,
+				"conversationId": convID,
+				"sender": map[string]any{
+					"type":      msg.SenderType,
+					"agentId":   msg.SenderAgentID,
+					"fullName":  msg.SenderName,
+					"shortName": msg.SenderShortName,
+				},
+				"content":   msg.Content,
+				"createdAt": msg.CreatedAt,
 			},
 		},
 	})
