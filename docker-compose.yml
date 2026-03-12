@@ -33,14 +33,13 @@ services:
     environment:
       SERVICES: sqs
       DEBUG: "1"
-    volumes:
-      - ./infra/localstack/init-sqs.sh:/etc/localstack/init/ready.d/init-sqs.sh
     healthcheck:
-      test: ["CMD-SHELL", "awslocal sqs list-queues"]
+      # Create queues (idempotent) then verify — no init script needed
+      test: ["CMD-SHELL", "awslocal sqs create-queue --queue-name aura-incoming && awslocal sqs create-queue --queue-name aura-outgoing"]
       interval: 10s
-      timeout: 5s
+      timeout: 10s
       retries: 10
-      start_period: 30s
+      start_period: 15s
 
   backend:
     build:
