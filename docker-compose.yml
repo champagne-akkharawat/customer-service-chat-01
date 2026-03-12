@@ -32,9 +32,7 @@ services:
       - "4566:4566"
     environment:
       SERVICES: sqs
-      DEBUG: "1"
     healthcheck:
-      # Create queues (idempotent) then verify — no init script needed
       test: ["CMD-SHELL", "awslocal sqs create-queue --queue-name aura-incoming && awslocal sqs create-queue --queue-name aura-outgoing"]
       interval: 10s
       timeout: 10s

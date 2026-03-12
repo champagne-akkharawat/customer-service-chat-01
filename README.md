@@ -129,8 +129,10 @@ pnpm test       # Vitest
 ## Simulate an Inbound Message
 
 ```bash
-aws --endpoint-url=http://localhost:4566 --region us-east-1 --no-sign-request sqs send-message --queue-url http://localhost:4566/000000000000/aura-incoming --message-body '{"customerId":"c1000000-0000-0000-0000-000000000001","channelId":1,"content":"Hello from LINE"}'
+./simulate-message.sh
 ```
+
+The script accepts optional args: `customerId`, `channelId`, `content`. Defaults to customer `c1`, channel `1` (LINE), message `"Hello from LINE"`.
 
 The message will appear in the inbox in real time.
 

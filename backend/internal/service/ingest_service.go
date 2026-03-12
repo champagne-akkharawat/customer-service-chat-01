@@ -67,12 +67,15 @@ func (s *IngestService) Receive(ctx context.Context, payload IngestPayload) {
 		"data": map[string]any{
 			"conversationId": conv.ConversationID,
 			"message": map[string]any{
-				"messageId":       msg.MessageID,
-				"senderType":      "customer",
-				"senderName":      customer.FullName,
-				"senderShortName": customer.ShortName,
-				"content":         payload.Content,
-				"createdAt":       msg.CreatedAt,
+				"messageId":      msg.MessageID,
+				"conversationId": conv.ConversationID,
+				"sender": map[string]any{
+					"type":      "customer",
+					"fullName":  customer.FullName,
+					"shortName": customer.ShortName,
+				},
+				"content":   payload.Content,
+				"createdAt": msg.CreatedAt,
 			},
 		},
 	}
