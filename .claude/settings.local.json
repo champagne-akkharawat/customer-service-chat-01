@@ -47,7 +47,22 @@
       "Bash(xargs grep:*)",
       "Bash(xargs cat:*)",
       "Bash(xargs ls:*)",
-      "Bash(find c:UsersUserRepositoriesaura-wellness-projectscustomer-service-chat-01e2etest-results -name *.md -o -name *.png)"
+      "Bash(find c:UsersUserRepositoriesaura-wellness-projectscustomer-service-chat-01e2etest-results -name *.md -o -name *.png)",
+      "Bash(find /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/backend -type f \\\\\\(-name *.ts -o -name *.js \\\\\\))",
+      "Bash(grep -r \"sqs\\\\|SQS\" /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/backend/internal/ --include=*.go)",
+      "Bash(curl -s -X POST http://localhost:8080/auth/login -H \"Content-Type: application/json\" -d '{\"\"email\"\":\"\"alice@aura.test\"\",\"\"password\"\":\"\"password123\"\"}')",
+      "Bash(aws --endpoint-url=http://localhost:4566 --region us-east-1 --no-sign-request sqs send-message --queue-url http://localhost:4566/000000000000/aura-incoming --message-body '{\"\"customerId\"\":\"\"c1000000-0000-0000-0000-000000000001\"\",\"\"channelId\"\":1,\"\"content\"\":\"\"Hello from LINE\"\"}')",
+      "Bash(curl -s http://localhost:8080/conversations -H \"Authorization: Bearer 9d272270-bc3e-4877-9ed9-eeccd12bc582\")",
+      "Bash(python -m json.tool)",
+      "Bash(aws --version)",
+      "Bash(sed -i 's/\\\\r//' simulate-message.sh)",
+      "Bash(bash simulate-message.sh)",
+      "Bash(where.exe aws:*)",
+      "Bash(where.exe aws.exe)",
+      "Read(//c/Program Files/Amazon/AWSCLIV2/**)",
+      "Read(//c/Program Files \\(x86\\)/Amazon/**)",
+      "Bash(find /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01/frontend -name page-*.js -o -name page.js)",
+      "Bash(grep -r \"Cannot read properties\\\\|Cannot read\\\\|\\\\.type\" /c/Users/User/Repositories/aura-wellness-projects/customer-service-chat-01 --include=*.md)"
     ],
     "additionalDirectories": [
       "C:\\Users\\User\\Repositories\\aura-wellness-projects\\customer-service-chat-01\\frontend\\app\\inbox"
